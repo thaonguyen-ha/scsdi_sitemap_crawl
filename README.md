@@ -30,26 +30,13 @@ archiver work on a smoke test; nothing has been run at scale.
 
 A `urls.jsonl` row: `key, title, title_source (sitemap|slug), url, lastmod, pub_date, date, date_source (pub|lastmod|none), outlet, country, domain, relevant, tier, first_seen, text_archived`.
 
-## Run
-
-```bash
-python make_sources.py                                   # once, or after re-probing
-python build_sitemap.py                                  # rolling: last 2 days, all usable outlets
-python build_sitemap.py --only inquirer.net,rappler.com --days 3 --dry-run
-python build_sitemap.py --since 2025-02-10 --until 2025-02-16 --skip-undated   # backfill a window
-python archive_text.py --limit 25                        # stage 2, relevant URLs only
-```
-
-Stdlib only for stages 0 and 1; stage 2 needs `pip install trafilatura`. Polite by default:
-0.7 s between requests, `robots.txt` respected, no article pages fetched in stage 1.
-
 ## Relevance
 
 If the sitemap has a title (`news:title`) it is used; otherwise the **URL slug** stands in
 (`title_source = slug`). The same `relevance()` and index-page rules as the RSS pipeline run on it.
 Slug tagging is a weaker signal than a headline: slugs may be truncated, lack diacritics
 (`bien dong` is in the dictionary for that reason), or be numeric ids, so `relevant` here
-means "the slug matches", not "the article matches". Stage 3 is for the real judgment.
+means "the slug matches", not "the article matches". 
 
 ## Limitations (read before trusting a count)
 
@@ -69,16 +56,7 @@ means "the slug matches", not "the article matches". Stage 3 is for the real jud
 6. For **live collection from 2027**, run stage 1 on a schedule (daily, or hourly for outlets whose
    sitemap holds only the last 24-48 hours); anything not snapshotted before it rolls off is lost.
 
-## Deployment (GitHub Actions)
 
-`.github/workflows/build-sitemap.yml` runs `build_sitemap.py --days 2` every 6 hours (also on demand:
-Actions tab, Run workflow, optional `days`), then commits `archive/`, `reports/` and `public/`.
-Stdlib only, no secrets needed. To enable it:
-
-```bash
-git remote add origin https://github.com/<owner>/<repo>.git
-git push -u origin main
-```
 
 Then check Actions is enabled and run the workflow once by hand. The first run in CI is a fresh baseline
 only if `archive/seeded.json` is missing; this repo ships with it from the 2026-12-10 local run.
