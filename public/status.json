@@ -1,0 +1,43 @@
+{
+ "run_utc": "2026-12-15T08:15:14+00:00",
+ "since": "2026-12-13",
+ "until": "2026-12-15",
+ "dict_sha": null,
+ "sources": [
+  {
+   "domain": "mb.com.ph",
+   "status": "reaches_2025",
+   "requests": 6,
+   "children_total": 154,
+   "children_read": 4,
+   "entries": 6417,
+   "in_window": 1108,
+   "undated": 773,
+   "new": 5,
+   "irrelevant_not_stored": 1103,
+   "new_relevant": 5,
+   "errors": []
+  },
+  {
+   "domain": "inquirer.net",
+   "status": "reaches_2025",
+   "requests": 9,
+   "children_total": 74,
+   "children_read": 8,
+   "entries": 473,
+   "in_window": 9,
+   "undated": 1,
+   "new": 1,
+   "irrelevant_not_stored": 7,
+   "new_relevant": 1,
+   "errors": []
+  }
+ ],
+ "totals": {
+  "requests": 15,
+  "entries": 6890,
+  "in_window": 1117,
+  "new": 6,
+  "new_relevant": 6
+ }
+}

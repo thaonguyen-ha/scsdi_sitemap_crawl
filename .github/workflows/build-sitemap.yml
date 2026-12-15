@@ -1,0 +1,50 @@
+name: build-sitemap
+
+# Collect article URLs from outlet sitemaps on a schedule and commit the result.
+# Stdlib only, so there is nothing to install. Stage 2 (archive_text.py) is not run here.
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"   # every 6 hours (GitHub may delay or skip under load)
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "Window in days ending today"
+        default: "2"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-sitemap
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Collect sitemap URLs
+        run: python -u build_sitemap.py --days "${{ github.event.inputs.days || '2' }}"
+
+      - name: Keep the 200 newest run reports
+        run: ls -1t reports/run-*.json 2>/dev/null | tail -n +201 | xargs -r rm --
+
+      - name: Commit results
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add archive/urls.jsonl archive/seeded.json reports public
+          if git diff --cached --quiet; then
+            echo "nothing new"
+          else
+            git commit -m "sitemap: refresh $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            git pull --rebase
+            git push
+          fi

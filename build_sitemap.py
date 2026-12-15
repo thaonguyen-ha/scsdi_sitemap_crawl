@@ -16,17 +16,16 @@ Usage:
     python build_sitemap.py --since 2025-02-10 --until 2025-02-16 --skip-undated   # backfill a window
     python build_sitemap.py --only inquirer.net,rappler.com --dry-run
 """
-import argparse, datetime as dt, gzip, hashlib, json, re, sys, time, types, urllib.parse, urllib.request, urllib.robotparser
+import argparse, datetime as dt, gzip, json, re, sys, time, urllib.parse, urllib.request, urllib.robotparser
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / "scsdi_rss"))
-sys.modules["db"] = types.ModuleType("db")      # never connect to the production archive
-import build_feed as bf                          # noqa: E402  (dictionary + relevance only)
+import relevance as bf                           # noqa: E402  (vendored from ../scsdi_rss/build_feed.py)
 
 SOURCES = HERE / "sources.json"
 ARCHIVE = HERE / "archive" / "urls.jsonl"
+SEEDED = HERE / "archive" / "seeded.json"   # domains whose first (baseline) run is done
 REPORTS = HERE / "reports"
 PUBLIC = HERE / "public"
 UA = "Mozilla/5.0 (compatible; scsdi-sitemap/0.1; research)"
@@ -34,7 +33,7 @@ USABLE = ("reaches_2025", "recent_only")
 
 
 def fetch(url, timeout=30, limit=40_000_000):
-    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Encoding": "identity"})
+    req = urllib.request.Request(url.replace(" ", "%20"), headers={"User-Agent": UA, "Accept-Encoding": "identity"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         b = r.read(limit)
     return gzip.decompress(b) if b[:2] == b"\x1f\x8b" else b
@@ -122,11 +121,36 @@ def entry_date(e):
 
 
 def load_seen():
+    """(keys already archived, domains already baselined). A domain's first run is its
+    baseline: undated URLs then are the whole back catalogue, not current news."""
     seen = set()
     if ARCHIVE.exists():
         for line in ARCHIVE.open(encoding="utf-8"):
             if line.strip(): seen.add(json.loads(line)["key"])
-    return seen
+    seeded = set(json.loads(SEEDED.read_text(encoding="utf-8"))) if SEEDED.exists() else set()
+    return seen, seeded
+
+
+def write_feeds(days=7):
+    """public/feed.json + feed.xml: relevant, non-baseline URLs first seen in the last `days`."""
+    import html, email.utils
+    cutoff = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=days)).isoformat()
+    items = [r for r in map(json.loads, filter(str.strip, ARCHIVE.open(encoding="utf-8")))
+             if r["relevant"] is True and not r.get("baseline") and r["first_seen"] >= cutoff]
+    items.sort(key=lambda r: r["first_seen"], reverse=True)
+    (PUBLIC / "feed.json").write_text(json.dumps(dict(generated=dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+        window_days=days, items=items), ensure_ascii=False, indent=1), encoding="utf-8")
+    esc = lambda x: html.escape(x or "", quote=False)
+    rows = []
+    for r in items:
+        when = dt.datetime.fromisoformat(r["first_seen"])
+        rows.append(f"<item><title>{esc(r['title'])}</title><link>{esc(r['url'])}</link>"
+                    f"<guid isPermaLink=\"false\">{esc(r['key'])}</guid><source url=\"https://{esc(r['domain'])}\">{esc(r['outlet'])}</source>"
+                    f"<category>{esc(r['tier'])}</category><pubDate>{email.utils.format_datetime(when)}</pubDate></item>")
+    (PUBLIC / "feed.xml").write_text('<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel>'
+        "<title>SCSDI sitemap feed (relevant URLs)</title><link>https://github.com/</link>"
+        "<description>URLs from outlet sitemaps whose headline or slug matches the SCSDI term dictionary. "
+        "Relevance is a slug/title match, not a judgment.</description>" + "".join(rows) + "</channel></rss>", encoding="utf-8")
 
 
 def main():
@@ -139,6 +163,8 @@ def main():
     ap.add_argument("--max-children", type=int, default=200)
     ap.add_argument("--max-urls", type=int, default=300_000, help="per outlet")
     ap.add_argument("--delay", type=float, default=0.7)
+    ap.add_argument("--store", choices=("relevant", "all"), default="relevant",
+                    help="rows kept in archive/urls.jsonl (default relevant: irrelevant URLs are only counted)")
     ap.add_argument("--dry-run", action="store_true", help="do not write the archive")
     a = ap.parse_args()
     today = dt.datetime.now(dt.timezone.utc).date()
@@ -148,7 +174,7 @@ def main():
     sources = [s for s in sources if s["status"] in a.status.split(",") and s["sitemap"]]
     if a.only:
         want = set(a.only.split(",")); sources = [s for s in sources if s["domain"] in want]
-    seen = load_seen()
+    seen, seeded = load_seen()
     now = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
     report = dict(run_utc=now, since=since.isoformat(), until=until.isoformat(), dict_sha=None, sources=[])
     new_rows = []
@@ -158,7 +184,7 @@ def main():
             ents, st = collect(s, since, until, a.max_children, a.max_urls, a.delay, print)
         except Exception as e:
             ents, st = [], dict(requests=0, children_total=0, children_read=0, entries=0, errors=[repr(e)])
-        kept = new = rel = undated = 0
+        kept = new = rel = undated = skipped = 0
         for e in ents:
             d = entry_date(e)
             if d:
@@ -169,27 +195,33 @@ def main():
             kept += 1
             key = norm_key(e["loc"])
             if key in seen: continue
-            seen.add(key); new += 1
             title, tsrc = (e["title"], "sitemap") if e["title"] else (slug_title(e["loc"]), "slug")
             relevant, tier = bf.relevance(title)
             if tier != "index" and bf.is_index_url(e["loc"]): relevant, tier = False, "index"
+            if a.store == "relevant" and not relevant:
+                skipped += 1; continue          # irrelevant URLs are counted, not stored
+            seen.add(key); new += 1
             rel += relevant
             new_rows.append(dict(key=key, title=title, title_source=tsrc, url=e["loc"], lastmod=e["lastmod"],
                                  pub_date=e["pub"], date=d, date_source=("pub" if e["pub"] else "lastmod" if e["lastmod"] else "none"),
                                  outlet=s["name"], country=s["country"], domain=s["domain"], relevant=relevant,
-                                 tier=tier, first_seen=now, text_archived=False))
+                                 tier=tier, first_seen=now, text_archived=False,
+                                 baseline=(not d and s["domain"] not in seeded)))
         report["sources"].append(dict(domain=s["domain"], status=s["status"], requests=st["requests"],
                                       children_total=st["children_total"], children_read=st["children_read"],
                                       entries=st["entries"], in_window=kept, undated=undated, new=new,
-                                      new_relevant=rel, errors=st["errors"][:3]))
+                                      irrelevant_not_stored=skipped, new_relevant=rel, errors=st["errors"][:3]))
         print(f"[{i:2}/{len(sources)}] {s['domain']:22} req={st['requests']:<3} entries={st['entries']:<7} in_window={kept:<6} new={new:<6} relevant={rel:<4} {'ERR ' + st['errors'][0] if st['errors'] else ''}")
     report["totals"] = {k: sum(x[k] for x in report["sources"]) for k in ("requests", "entries", "in_window", "new", "new_relevant")}
     print("totals", report["totals"])
     if a.dry_run:
         print("dry run: nothing written"); return
+    REPORTS.mkdir(exist_ok=True); PUBLIC.mkdir(exist_ok=True)
     with ARCHIVE.open("a", encoding="utf-8") as f:
         for r in new_rows: f.write(json.dumps(r, ensure_ascii=False) + "\n")
-    REPORTS.mkdir(exist_ok=True); PUBLIC.mkdir(exist_ok=True)
+    ok_doms = {x["domain"] for x in report["sources"] if x["entries"] > 0}
+    SEEDED.write_text(json.dumps(sorted(seeded | ok_doms), indent=0), encoding="utf-8")
+    write_feeds()
     stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     (REPORTS / f"run-{stamp}.json").write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
     (PUBLIC / "status.json").write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")

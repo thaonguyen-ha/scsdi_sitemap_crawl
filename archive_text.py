@@ -31,7 +31,7 @@ def main():
     ap.add_argument("--only-domain"); ap.add_argument("--all-tiers", action="store_true")
     a = ap.parse_args()
     rows = [json.loads(l) for l in ARCHIVE.open(encoding="utf-8") if l.strip()]
-    todo = [r for r in rows if not r.get("text_archived") and (a.all_tiers or r["relevant"])
+    todo = [r for r in rows if not r.get("text_archived") and not r.get("baseline") and (a.all_tiers or r["relevant"])
             and (not a.only_domain or r["domain"] == a.only_domain)][:a.limit]
     print(f"{len(todo)} to archive (limit {a.limit})")
     TEXT.mkdir(parents=True, exist_ok=True)

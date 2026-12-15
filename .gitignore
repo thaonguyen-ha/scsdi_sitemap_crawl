@@ -2,3 +2,5 @@ __pycache__/
 *.pyc
 *.log
 archive/text/
+exports/
+archive_local/

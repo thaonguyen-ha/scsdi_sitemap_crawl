@@ -1,8 +1,9 @@
 # SCSDI sitemap pipeline
 
 Sibling of `../scsdi_rss` (Google News RSS). It collects article URLs from each outlet's own
-**sitemaps** instead of Google. Same 47 outlets, same relevance dictionary
-(`../scsdi_rss/term_dictionary.csv`, imported through `build_feed`, no copy), same layout.
+**sitemaps** instead of Google. Same 47 outlets, same relevance rules, same layout. The
+relevance code (`relevance.py`) and dictionary (`term_dictionary.csv`) are copied from `scsdi_rss`
+so this repo stands alone; keep the dictionary in step with the original.
 Built 2026-12-10 after the sitemap probe (`../rss_probe/`). Current status: collector and text
 archiver work on a smoke test; nothing has been run at scale.
 
@@ -20,7 +21,9 @@ archiver work on a smoke test; nothing has been run at scale.
 | File | What |
 |---|---|
 | `sources.json` | 46 outlets with `status` (`reaches_2025`, `recent_only`, `no_sitemap`, `blocked_robots`), top sitemap URL, whether the sitemap carries titles |
-| `archive/urls.jsonl` | Append-only record of every URL seen; the dedup state (key = normalised host+path) |
+| `archive/urls.jsonl` | Append-only record of **relevant** URLs (the dedup state; key = normalised host+path). Irrelevant URLs are counted in the reports but not stored (`--store all` keeps them) |
+| `archive/seeded.json` | Outlets whose first (baseline) run is done. Undated URLs on a first run are the back catalogue and are marked `baseline` |
+| `public/feed.xml`, `public/feed.json` | RSS 2.0 and JSON of relevant, non-baseline URLs first seen in the last 7 days |
 | `archive/text/*.txt` | Extracted body text, named by SHA-1 of the key |
 | `reports/run-*.json` | One report per run: per-source requests, entries, in-window, new, relevant, errors |
 | `public/status.json` | Latest report |
@@ -65,3 +68,19 @@ means "the slug matches", not "the article matches". Stage 3 is for the real jud
 5. **No deduplication across rounds with the RSS archive.** Different key (publisher URL vs Google link).
 6. For **live collection from 2027**, run stage 1 on a schedule (daily, or hourly for outlets whose
    sitemap holds only the last 24-48 hours); anything not snapshotted before it rolls off is lost.
+
+## Deployment (GitHub Actions)
+
+`.github/workflows/build-sitemap.yml` runs `build_sitemap.py --days 2` every 6 hours (also on demand:
+Actions tab, Run workflow, optional `days`), then commits `archive/`, `reports/` and `public/`.
+Stdlib only, no secrets needed. To enable it:
+
+```bash
+git remote add origin https://github.com/<owner>/<repo>.git
+git push -u origin main
+```
+
+Then check Actions is enabled and run the workflow once by hand. The first run in CI is a fresh baseline
+only if `archive/seeded.json` is missing; this repo ships with it from the 2026-12-10 local run.
+Text archiving (stage 2) is not part of the workflow; run `archive_text.py` locally or add a job.
+Three outlets with some unparseable child sitemaps (scmp google-news, thanhnien, one abc file) log an error and continue.
