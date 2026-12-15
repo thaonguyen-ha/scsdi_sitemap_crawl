@@ -26,6 +26,10 @@ import relevance as bf                           # noqa: E402  (vendored from ..
 SOURCES = HERE / "sources.json"
 ARCHIVE = HERE / "archive" / "urls.jsonl"
 SEEDED = HERE / "archive" / "seeded.json"   # domains whose first (baseline) run is done
+ALL_DIR = HERE / "archive" / "all"          # every non-baseline URL seen, relevant or not: urls-YYYY-MM.jsonl.gz
+BASE_KEYS = HERE / "archive" / "baseline_keys.txt.gz"   # keys of undated back-catalogue URLs (first run per outlet)
+SHARD_FIELDS = ("key", "domain", "outlet", "country", "date", "date_source", "title", "title_source", "url",
+                "relevant", "tier", "first_seen")
 REPORTS = HERE / "reports"
 PUBLIC = HERE / "public"
 UA = "Mozilla/5.0 (compatible; scsdi-sitemap/0.1; research)"
@@ -127,8 +131,34 @@ def load_seen():
     if ARCHIVE.exists():
         for line in ARCHIVE.open(encoding="utf-8"):
             if line.strip(): seen.add(json.loads(line)["key"])
+    for p in sorted(ALL_DIR.glob("urls-*.jsonl.gz")) if ALL_DIR.exists() else []:
+        with gzip.open(p, "rt", encoding="utf-8") as f:
+            for line in f:
+                if line.strip(): seen.add(json.loads(line)["key"])
+    if BASE_KEYS.exists():
+        with gzip.open(BASE_KEYS, "rt", encoding="utf-8") as f:
+            seen.update(k.rstrip("\n") for k in f if k.strip())
     seeded = set(json.loads(SEEDED.read_text(encoding="utf-8"))) if SEEDED.exists() else set()
     return seen, seeded
+
+
+def save_rows(rows):
+    """Relevant rows -> urls.jsonl (working set for the feed and stage 2); every non-baseline row ->
+    monthly gz shard (full log); baseline keys -> baseline_keys.txt.gz. gzip appends as extra members."""
+    with ARCHIVE.open("a", encoding="utf-8") as f:
+        for r in rows:
+            if r["relevant"] is True: f.write(json.dumps(r, ensure_ascii=False) + "\n")
+    ALL_DIR.mkdir(parents=True, exist_ok=True)
+    by_month = {}
+    for r in rows:
+        if not r.get("baseline"):
+            by_month.setdefault(r["first_seen"][:7], []).append(r)
+    for month, rs in by_month.items():
+        with gzip.open(ALL_DIR / f"urls-{month}.jsonl.gz", "at", encoding="utf-8") as f:
+            for r in rs: f.write(json.dumps({k: r[k] for k in SHARD_FIELDS}, ensure_ascii=False) + "\n")
+    base = [r["key"] for r in rows if r.get("baseline")]
+    if base:
+        with gzip.open(BASE_KEYS, "at", encoding="utf-8") as f: f.write("".join(k + "\n" for k in base))
 
 
 def write_feeds(days=7):
@@ -163,10 +193,18 @@ def main():
     ap.add_argument("--max-children", type=int, default=200)
     ap.add_argument("--max-urls", type=int, default=300_000, help="per outlet")
     ap.add_argument("--delay", type=float, default=0.7)
-    ap.add_argument("--store", choices=("relevant", "all"), default="relevant",
-                    help="rows kept in archive/urls.jsonl (default relevant: irrelevant URLs are only counted)")
+    ap.add_argument("--store", choices=("relevant", "all"), default="all",
+                    help="all (default): keep every new URL in the gz shards; relevant: keep only relevant ones")
+    ap.add_argument("--out-dir", help="write archive, seeded.json, reports and public here instead of the repo folders "
+                    "(for one-off comparison runs that must not touch the committed archive)")
     ap.add_argument("--dry-run", action="store_true", help="do not write the archive")
     a = ap.parse_args()
+    if a.out_dir:
+        global ARCHIVE, SEEDED, REPORTS, PUBLIC
+        global ALL_DIR, BASE_KEYS
+        out = Path(a.out_dir); ARCHIVE, SEEDED = out / "urls.jsonl", out / "seeded.json"
+        ALL_DIR, BASE_KEYS = out / "all", out / "baseline_keys.txt.gz"
+        REPORTS, PUBLIC = out / "reports", out / "public"; out.mkdir(parents=True, exist_ok=True)
     today = dt.datetime.now(dt.timezone.utc).date()
     until = dt.date.fromisoformat(a.until) if a.until else today
     since = dt.date.fromisoformat(a.since) if a.since else until - dt.timedelta(days=a.days)
@@ -217,15 +255,15 @@ def main():
     if a.dry_run:
         print("dry run: nothing written"); return
     REPORTS.mkdir(exist_ok=True); PUBLIC.mkdir(exist_ok=True)
-    with ARCHIVE.open("a", encoding="utf-8") as f:
-        for r in new_rows: f.write(json.dumps(r, ensure_ascii=False) + "\n")
+    save_rows(new_rows)
     ok_doms = {x["domain"] for x in report["sources"] if x["entries"] > 0}
     SEEDED.write_text(json.dumps(sorted(seeded | ok_doms), indent=0), encoding="utf-8")
     write_feeds()
     stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     (REPORTS / f"run-{stamp}.json").write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
     (PUBLIC / "status.json").write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"appended {len(new_rows)} URLs to {ARCHIVE.name}")
+    print(f"stored {len(new_rows)} new URLs ({sum(r['relevant'] is True for r in new_rows)} relevant, "
+          f"{sum(bool(r.get('baseline')) for r in new_rows)} baseline)")
 
 
 if __name__ == "__main__":

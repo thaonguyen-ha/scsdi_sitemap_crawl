@@ -12,16 +12,9 @@ archiver work on a smoke test; nothing has been run at scale.
 | Stage | Script | Reads | Writes |
 |---|---|---|---|
 | 0. Config | `make_sources.py` | `../scsdi_rss/sources.json`, `../rss_probe/sitemap_probe.csv` | `sources.json` |
-| 1. Collect URLs | `build_sitemap.py` | `sources.json`, sitemaps | `archive/urls.jsonl`, `reports/run-*.json`, `public/status.json` |
-| 2. Archive text | `archive_text.py` | `archive/urls.jsonl` | `archive/text/*.txt`, updates `urls.jsonl` |
-| 3. Classify content | not built | `archive/text/` | |
-
-## Output
-
-| File | What |
-|---|---|
-| `sources.json` | 46 outlets with `status` (`reaches_2025`, `recent_only`, `no_sitemap`, `blocked_robots`), top sitemap URL, whether the sitemap carries titles |
-| `archive/urls.jsonl` | Append-only record of **relevant** URLs (the dedup state; key = normalised host+path). Irrelevant URLs are counted in the reports but not stored (`--store all` keeps them) |
+| 1. Collect URLs | `build_sitemap.py` | `sources.json`, sitemaps | `archive/all/urls-YYYY-MM.jsonl.gz` | **Full log**: every new URL seen, relevant or not, one gz shard per month, with `date`, `date_source`, title or slug, `relevant`, `tier` (about 45 bytes a row compressed). This is what comparisons and re-tagging read |
+| `archive/urls.jsonl` | Working set: the relevant rows only (feed and stage 2 read this) |
+| `archive/baseline_keys.txt.gz` | Keys of undated back-catalogue URLs from each outlet's first run, so they are never reported as new. Not rows, just keys |
 | `archive/seeded.json` | Outlets whose first (baseline) run is done. Undated URLs on a first run are the back catalogue and are marked `baseline` |
 | `public/feed.xml`, `public/feed.json` | RSS 2.0 and JSON of relevant, non-baseline URLs first seen in the last 7 days |
 | `archive/text/*.txt` | Extracted body text, named by SHA-1 of the key |
@@ -29,6 +22,9 @@ archiver work on a smoke test; nothing has been run at scale.
 | `public/status.json` | Latest report |
 
 A `urls.jsonl` row: `key, title, title_source (sitemap|slug), url, lastmod, pub_date, date, date_source (pub|lastmod|none), outlet, country, domain, relevant, tier, first_seen, text_archived`.
+
+`--store relevant` skips the full log (not recommended). `--out-dir DIR` writes everything to another folder, for one-off comparison runs.
+Expect the log to grow by roughly 1 MB a day.
 
 ## Relevance
 
