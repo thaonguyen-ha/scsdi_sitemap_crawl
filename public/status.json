@@ -1,5 +1,5 @@
 {
- "run_utc": "2026-12-19T17:06:10+00:00",
+ "run_utc": "2026-12-19T21:19:21+00:00",
  "since": "2026-12-17",
  "until": "2026-12-19",
  "dict_sha": null,
@@ -24,12 +24,12 @@
    "requests": 6,
    "children_total": 28,
    "children_read": 5,
-   "entries": 102301,
+   "entries": 102303,
    "in_window": 786,
    "undated": 0,
-   "new": 190,
+   "new": 0,
    "irrelevant_not_stored": 0,
-   "new_relevant": 1,
+   "new_relevant": 0,
    "errors": []
   },
   {
@@ -39,9 +39,9 @@
    "children_total": 67,
    "children_read": 62,
    "entries": 227012,
-   "in_window": 21756,
+   "in_window": 21758,
    "undated": 21057,
-   "new": 84,
+   "new": 1,
    "irrelevant_not_stored": 0,
    "new_relevant": 0,
    "errors": [
@@ -72,7 +72,7 @@
    "entries": 2696,
    "in_window": 1380,
    "undated": 1258,
-   "new": 24,
+   "new": 0,
    "irrelevant_not_stored": 0,
    "new_relevant": 0,
    "errors": []
@@ -84,9 +84,9 @@
    "children_total": 27,
    "children_read": 27,
    "entries": 1450,
-   "in_window": 1360,
+   "in_window": 1352,
    "undated": 950,
-   "new": 207,
+   "new": 12,
    "irrelevant_not_stored": 0,
    "new_relevant": 0,
    "errors": []
@@ -98,11 +98,11 @@
    "children_total": 24,
    "children_read": 24,
    "entries": 2148,
-   "in_window": 1549,
+   "in_window": 1537,
    "undated": 1100,
-   "new": 317,
+   "new": 17,
    "irrelevant_not_stored": 0,
-   "new_relevant": 0,
+   "new_relevant": 1,
    "errors": []
   },
   {
@@ -136,18 +136,16 @@
   {
    "domain": "detik.com",
    "status": "reaches_2025",
-   "requests": 1,
-   "children_total": 0,
-   "children_read": 0,
-   "entries": 0,
-   "in_window": 0,
-   "undated": 0,
-   "new": 0,
+   "requests": 201,
+   "children_total": 536,
+   "children_read": 200,
+   "entries": 19303,
+   "in_window": 11305,
+   "undated": 10271,
+   "new": 2698,
    "irrelevant_not_stored": 0,
    "new_relevant": 0,
-   "errors": [
-    "https://www.detik.com/sitemap.xml: URLError"
-   ]
+   "errors": []
   },
   {
    "domain": "abc.net.au",
@@ -158,7 +156,7 @@
    "entries": 339200,
    "in_window": 339200,
    "undated": 339200,
-   "new": 776,
+   "new": 0,
    "irrelevant_not_stored": 0,
    "new_relevant": 0,
    "errors": []
@@ -186,7 +184,7 @@
    "entries": 1906,
    "in_window": 51,
    "undated": 1,
-   "new": 1,
+   "new": 0,
    "irrelevant_not_stored": 0,
    "new_relevant": 0,
    "errors": []
@@ -200,7 +198,7 @@
    "entries": 5895,
    "in_window": 516,
    "undated": 0,
-   "new": 68,
+   "new": 0,
    "irrelevant_not_stored": 0,
    "new_relevant": 0,
    "errors": []
@@ -212,9 +210,9 @@
    "children_total": 2,
    "children_read": 2,
    "entries": 330,
-   "in_window": 290,
+   "in_window": 258,
    "undated": 143,
-   "new": 2,
+   "new": 0,
    "irrelevant_not_stored": 0,
    "new_relevant": 0,
    "errors": []
@@ -225,10 +223,10 @@
    "requests": 9,
    "children_total": 8,
    "children_read": 8,
-   "entries": 209,
-   "in_window": 209,
+   "entries": 179,
+   "in_window": 170,
    "undated": 0,
-   "new": 50,
+   "new": 0,
    "irrelevant_not_stored": 0,
    "new_relevant": 0,
    "errors": []
@@ -242,7 +240,7 @@
    "entries": 4593,
    "in_window": 650,
    "undated": 0,
-   "new": 158,
+   "new": 0,
    "irrelevant_not_stored": 0,
    "new_relevant": 0,
    "errors": []
@@ -286,7 +284,7 @@
    "entries": 7414,
    "in_window": 457,
    "undated": 1,
-   "new": 70,
+   "new": 0,
    "irrelevant_not_stored": 0,
    "new_relevant": 0,
    "errors": []
@@ -300,9 +298,9 @@
    "entries": 3115,
    "in_window": 1116,
    "undated": 773,
-   "new": 108,
+   "new": 0,
    "irrelevant_not_stored": 0,
-   "new_relevant": 4,
+   "new_relevant": 0,
    "errors": []
   },
   {
@@ -314,7 +312,7 @@
    "entries": 1191,
    "in_window": 39,
    "undated": 1,
-   "new": 2,
+   "new": 0,
    "irrelevant_not_stored": 0,
    "new_relevant": 0,
    "errors": []
@@ -354,9 +352,9 @@
    "children_total": 0,
    "children_read": 1,
    "entries": 50,
-   "in_window": 45,
+   "in_window": 32,
    "undated": 0,
-   "new": 45,
+   "new": 1,
    "irrelevant_not_stored": 0,
    "new_relevant": 0,
    "errors": []
@@ -380,14 +378,16 @@
    "status": "reaches_2025",
    "requests": 74,
    "children_total": 1123,
-   "children_read": 73,
-   "entries": 95196,
-   "in_window": 1374,
+   "children_read": 72,
+   "entries": 93526,
+   "in_window": 1365,
    "undated": 0,
-   "new": 245,
+   "new": 3,
    "irrelevant_not_stored": 0,
    "new_relevant": 0,
-   "errors": []
+   "errors": [
+    "https://thanhnien.vn/sitemaps/sitemaps-2026-10-26-31.xml: ParseError"
+   ]
   },
   {
    "domain": "baophapluat.vn",
@@ -398,7 +398,7 @@
    "entries": 2968,
    "in_window": 842,
    "undated": 301,
-   "new": 103,
+   "new": 0,
    "irrelevant_not_stored": 0,
    "new_relevant": 0,
    "errors": []
@@ -409,10 +409,10 @@
    "requests": 6,
    "children_total": 207,
    "children_read": 5,
-   "entries": 6203,
-   "in_window": 545,
+   "entries": 6204,
+   "in_window": 544,
    "undated": 0,
-   "new": 73,
+   "new": 0,
    "irrelevant_not_stored": 0,
    "new_relevant": 0,
    "errors": []
@@ -422,17 +422,14 @@
    "status": "reaches_2025",
    "requests": 72,
    "children_total": 1150,
-   "children_read": 69,
-   "entries": 80653,
-   "in_window": 1049,
+   "children_read": 71,
+   "entries": 83373,
+   "in_window": 778,
    "undated": 0,
-   "new": 206,
+   "new": 1,
    "irrelevant_not_stored": 0,
-   "new_relevant": 1,
-   "errors": [
-    "https://tuoitre.vn/StaticSitemaps/sitemaps-2026-10-6-10.xml: ParseError",
-    "https://tuoitre.vn/StaticSitemaps/sitemaps-2026-1-26-31.xml: ParseError"
-   ]
+   "new_relevant": 0,
+   "errors": []
   },
   {
    "domain": "viettimes.vn",
@@ -443,9 +440,9 @@
    "entries": 4720,
    "in_window": 183,
    "undated": 0,
-   "new": 27,
+   "new": 0,
    "irrelevant_not_stored": 0,
-   "new_relevant": 1,
+   "new_relevant": 0,
    "errors": []
   },
   {
@@ -454,10 +451,10 @@
    "requests": 74,
    "children_total": 1123,
    "children_read": 73,
-   "entries": 136664,
-   "in_window": 1365,
+   "entries": 136671,
+   "in_window": 1359,
    "undated": 0,
-   "new": 338,
+   "new": 4,
    "irrelevant_not_stored": 0,
    "new_relevant": 0,
    "errors": []
@@ -466,12 +463,12 @@
    "domain": "zingnews.vn",
    "status": "reaches_2025",
    "requests": 201,
-   "children_total": 2240,
+   "children_total": 2242,
    "children_read": 200,
-   "entries": 28121,
-   "in_window": 897,
+   "entries": 28056,
+   "in_window": 895,
    "undated": 0,
-   "new": 166,
+   "new": 0,
    "irrelevant_not_stored": 0,
    "new_relevant": 0,
    "errors": []
@@ -496,20 +493,20 @@
    "requests": 215,
    "children_total": 1597,
    "children_read": 212,
-   "entries": 305266,
-   "in_window": 141004,
+   "entries": 305273,
+   "in_window": 141002,
    "undated": 140000,
-   "new": 135,
+   "new": 4,
    "irrelevant_not_stored": 0,
    "new_relevant": 0,
    "errors": []
   }
  ],
  "totals": {
-  "requests": 980,
-  "entries": 1384742,
-  "in_window": 516997,
-  "new": 3395,
-  "new_relevant": 7
+  "requests": 1180,
+  "entries": 1405017,
+  "in_window": 527909,
+  "new": 2741,
+  "new_relevant": 1
  }
 }
