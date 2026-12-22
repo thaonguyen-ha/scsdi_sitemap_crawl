@@ -1,7 +1,25 @@
 {
- "generated": "2026-12-22T14:50:06+00:00",
+ "generated": "2026-12-22T23:42:40+00:00",
  "window_days": 7,
  "items": [
+  {
+   "key": "baophapluat.vn/vung-canh-sat-bien-4-to-chuc-nhieu-hoat-dong-thiet-thuc-chao-mung-ngay-22-12.html",
+   "title": "vung canh sat bien 4 to chuc nhieu hoat dong thiet thuc chao mung ngay 22 12",
+   "title_source": "slug",
+   "url": "https://baophapluat.vn/vung-canh-sat-bien-4-to-chuc-nhieu-hoat-dong-thiet-thuc-chao-mung-ngay-22-12.html",
+   "lastmod": "2026-12-22",
+   "pub_date": "",
+   "date": "2026-12-22",
+   "date_source": "lastmod",
+   "outlet": "Bao Phap Luat",
+   "country": "VN",
+   "domain": "baophapluat.vn",
+   "relevant": true,
+   "tier": "actor",
+   "first_seen": "2026-12-22T23:07:44+00:00",
+   "text_archived": false,
+   "baseline": false
+  },
   {
    "key": "scmp.com/news/hong-kong/society/article/3378934/woman-dead-3-others-injured-after-car-and-van-collide-hong-kongs-lantau-island",
    "title": "woman dead 3 others injured after car and van collide hong kongs lantau island",
