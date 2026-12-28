@@ -1,8 +1,9 @@
 {
- "run_utc": "2026-12-28T06:34:54+00:00",
+ "run_utc": "2026-12-28T22:28:46+00:00",
  "since": "2026-12-26",
  "until": "2026-12-28",
- "dict_sha": null,
+ "feeds_only": false,
+ "dict_sha": "b95ba72ffe8c",
  "sources": [
   {
    "domain": "chinadaily.com.cn",
@@ -16,7 +17,8 @@
    "new": 0,
    "irrelevant_not_stored": 0,
    "new_relevant": 0,
-   "errors": []
+   "errors": [],
+   "truncated": false
   },
   {
    "domain": "cgtn.com",
@@ -24,30 +26,29 @@
    "requests": 7,
    "children_total": 28,
    "children_read": 6,
-   "entries": 104491,
-   "in_window": 453,
+   "entries": 104863,
+   "in_window": 825,
    "undated": 0,
-   "new": 110,
+   "new": 372,
    "irrelevant_not_stored": 0,
-   "new_relevant": 0,
-   "errors": []
+   "new_relevant": 3,
+   "errors": [],
+   "truncated": false
   },
   {
    "domain": "scmp.com",
    "status": "reaches_2025",
    "requests": 65,
    "children_total": 67,
-   "children_read": 62,
-   "entries": 227398,
-   "in_window": 21775,
-   "undated": 21330,
-   "new": 76,
+   "children_read": 64,
+   "entries": 247585,
+   "in_window": 22132,
+   "undated": 21332,
+   "new": 85,
    "irrelevant_not_stored": 0,
    "new_relevant": 1,
-   "errors": [
-    "https://www.scmp.com/sitemap/google-news.xml: ParseError",
-    "https://www.scmp.com/sitemap/video-format.xml: ParseError"
-   ]
+   "errors": [],
+   "truncated": false
   },
   {
    "domain": "en.people.cn",
@@ -61,7 +62,8 @@
    "new": 0,
    "irrelevant_not_stored": 0,
    "new_relevant": 0,
-   "errors": []
+   "errors": [],
+   "truncated": false
   },
   {
    "domain": "thejakartapost.com",
@@ -69,13 +71,14 @@
    "requests": 10,
    "children_total": 21,
    "children_read": 9,
-   "entries": 2489,
-   "in_window": 1333,
+   "entries": 2494,
+   "in_window": 1349,
    "undated": 1258,
-   "new": 19,
+   "new": 10,
    "irrelevant_not_stored": 0,
    "new_relevant": 0,
-   "errors": []
+   "errors": [],
+   "truncated": false
   },
   {
    "domain": "cnnindonesia.com",
@@ -84,12 +87,28 @@
    "children_total": 27,
    "children_read": 27,
    "entries": 1450,
-   "in_window": 1293,
+   "in_window": 1322,
    "undated": 950,
-   "new": 144,
+   "new": 187,
+   "irrelevant_not_stored": 0,
+   "new_relevant": 1,
+   "errors": [],
+   "truncated": false
+  },
+  {
+   "domain": "search.kompas.com",
+   "status": "recent_only",
+   "requests": 7,
+   "children_total": 54,
+   "children_read": 5,
+   "entries": 168,
+   "in_window": 159,
+   "undated": 0,
+   "new": 159,
    "irrelevant_not_stored": 0,
    "new_relevant": 0,
-   "errors": []
+   "errors": [],
+   "truncated": false
   },
   {
    "domain": "kumparan.com",
@@ -97,13 +116,14 @@
    "requests": 25,
    "children_total": 24,
    "children_read": 24,
-   "entries": 2147,
-   "in_window": 1515,
-   "undated": 1099,
-   "new": 333,
+   "entries": 2148,
+   "in_window": 1597,
+   "undated": 1100,
+   "new": 378,
    "irrelevant_not_stored": 0,
-   "new_relevant": 1,
-   "errors": []
+   "new_relevant": 0,
+   "errors": [],
+   "truncated": false
   },
   {
    "domain": "bbc.com",
@@ -111,13 +131,29 @@
    "requests": 1,
    "children_total": 0,
    "children_read": 1,
-   "entries": 100,
-   "in_window": 0,
+   "entries": 21,
+   "in_window": 12,
    "undated": 0,
-   "new": 0,
+   "new": 12,
    "irrelevant_not_stored": 0,
    "new_relevant": 0,
-   "errors": []
+   "errors": [],
+   "truncated": false
+  },
+  {
+   "domain": "antaranews.com",
+   "status": "recent_only",
+   "requests": 3,
+   "children_total": 0,
+   "children_read": 3,
+   "entries": 120,
+   "in_window": 100,
+   "undated": 0,
+   "new": 100,
+   "irrelevant_not_stored": 0,
+   "new_relevant": 0,
+   "errors": [],
+   "truncated": false
   },
   {
    "domain": "mongabay.co.id",
@@ -125,73 +161,78 @@
    "requests": 1,
    "children_total": 0,
    "children_read": 1,
-   "entries": 4861,
-   "in_window": 0,
+   "entries": 20,
+   "in_window": 17,
    "undated": 0,
-   "new": 0,
+   "new": 17,
    "irrelevant_not_stored": 0,
    "new_relevant": 0,
-   "errors": []
+   "errors": [],
+   "truncated": false
   },
   {
    "domain": "detik.com",
    "status": "reaches_2025",
-   "requests": 1,
-   "children_total": 0,
-   "children_read": 0,
-   "entries": 0,
-   "in_window": 0,
-   "undated": 0,
-   "new": 0,
+   "requests": 29,
+   "children_total": 536,
+   "children_read": 13,
+   "entries": 1392,
+   "in_window": 1095,
+   "undated": 700,
+   "new": 278,
    "irrelevant_not_stored": 0,
    "new_relevant": 0,
    "errors": [
-    "https://www.detik.com/sitemap.xml: URLError"
-   ]
+    "https://news.detik.com/berita/sitemap_news.xml: URLError",
+    "https://news.detik.com/internasional/sitemap_news.xml: URLError",
+    "https://news.detik.com/prokontra/sitemap_web.xml: URLError"
+   ],
+   "truncated": false
   },
   {
    "domain": "abc.net.au",
    "status": "recent_only",
-   "requests": 96,
+   "requests": 106,
    "children_total": 105,
-   "children_read": 95,
-   "entries": 339434,
-   "in_window": 339434,
-   "undated": 339434,
-   "new": 223,
+   "children_read": 105,
+   "entries": 344654,
+   "in_window": 344654,
+   "undated": 344654,
+   "new": 5304,
    "irrelevant_not_stored": 0,
    "new_relevant": 0,
-   "errors": []
+   "errors": [],
+   "truncated": false
   },
   {
    "domain": "amti.csis.org",
    "status": "recent_only",
    "requests": 1,
-   "children_total": 3,
-   "children_read": 0,
-   "entries": 0,
+   "children_total": 0,
+   "children_read": 1,
+   "entries": 10,
    "in_window": 0,
    "undated": 0,
    "new": 0,
    "irrelevant_not_stored": 0,
    "new_relevant": 0,
-   "errors": []
+   "errors": [],
+   "truncated": false
   },
   {
    "domain": "militarytimes.com",
    "status": "recent_only",
-   "requests": 4,
+   "requests": 5,
    "children_total": 75,
-   "children_read": 2,
-   "entries": 296,
-   "in_window": 4,
+   "children_read": 3,
+   "entries": 1309,
+   "in_window": 27,
    "undated": 0,
-   "new": 0,
+   "new": 13,
    "irrelevant_not_stored": 0,
    "new_relevant": 0,
-   "errors": [
-    "https://www.militarytimes.com/post-sitemap.xml: TimeoutError"
-   ]
+   "errors": [],
+   "truncated": false
   },
   {
    "domain": "thedefensepost.com",
@@ -199,13 +240,14 @@
    "requests": 9,
    "children_total": 39,
    "children_read": 8,
-   "entries": 6252,
-   "in_window": 358,
+   "entries": 6275,
+   "in_window": 423,
    "undated": 0,
-   "new": 58,
+   "new": 36,
    "irrelevant_not_stored": 0,
    "new_relevant": 0,
-   "errors": []
+   "errors": [],
+   "truncated": false
   },
   {
    "domain": "nikkei.com",
@@ -214,12 +256,28 @@
    "children_total": 2,
    "children_read": 2,
    "entries": 330,
-   "in_window": 287,
+   "in_window": 295,
    "undated": 143,
-   "new": 0,
+   "new": 1,
    "irrelevant_not_stored": 0,
    "new_relevant": 0,
-   "errors": []
+   "errors": [],
+   "truncated": false
+  },
+  {
+   "domain": "nhk.or.jp",
+   "status": "recent_only",
+   "requests": 1,
+   "children_total": 0,
+   "children_read": 1,
+   "entries": 104,
+   "in_window": 41,
+   "undated": 0,
+   "new": 41,
+   "irrelevant_not_stored": 0,
+   "new_relevant": 0,
+   "errors": [],
+   "truncated": false
   },
   {
    "domain": "asahi.com",
@@ -227,13 +285,14 @@
    "requests": 9,
    "children_total": 8,
    "children_read": 8,
-   "entries": 121,
-   "in_window": 121,
+   "entries": 163,
+   "in_window": 163,
    "undated": 0,
-   "new": 46,
+   "new": 68,
    "irrelevant_not_stored": 0,
    "new_relevant": 0,
-   "errors": []
+   "errors": [],
+   "truncated": false
   },
   {
    "domain": "nst.com.my",
@@ -241,13 +300,14 @@
    "requests": 2,
    "children_total": 24,
    "children_read": 1,
-   "entries": 6325,
-   "in_window": 473,
+   "entries": 6441,
+   "in_window": 589,
    "undated": 0,
-   "new": 133,
+   "new": 116,
    "irrelevant_not_stored": 0,
    "new_relevant": 0,
-   "errors": []
+   "errors": [],
+   "truncated": false
   },
   {
    "domain": "malaymail.com",
@@ -255,13 +315,29 @@
    "requests": 1,
    "children_total": 0,
    "children_read": 1,
-   "entries": 177,
-   "in_window": 177,
+   "entries": 198,
+   "in_window": 198,
    "undated": 0,
-   "new": 53,
+   "new": 55,
    "irrelevant_not_stored": 0,
    "new_relevant": 0,
-   "errors": []
+   "errors": [],
+   "truncated": false
+  },
+  {
+   "domain": "thesundaily.my",
+   "status": "recent_only",
+   "requests": 1,
+   "children_total": 0,
+   "children_read": 1,
+   "entries": 10,
+   "in_window": 10,
+   "undated": 0,
+   "new": 10,
+   "irrelevant_not_stored": 0,
+   "new_relevant": 0,
+   "errors": [],
+   "truncated": false
   },
   {
    "domain": "thestar.com.my",
@@ -275,7 +351,8 @@
    "new": 0,
    "irrelevant_not_stored": 0,
    "new_relevant": 0,
-   "errors": []
+   "errors": [],
+   "truncated": false
   },
   {
    "domain": "rappler.com",
@@ -284,12 +361,13 @@
    "children_total": 420,
    "children_read": 19,
    "entries": 5510,
-   "in_window": 155,
+   "in_window": 205,
    "undated": 1,
-   "new": 29,
+   "new": 21,
    "irrelevant_not_stored": 0,
    "new_relevant": 0,
-   "errors": []
+   "errors": [],
+   "truncated": false
   },
   {
    "domain": "mb.com.ph",
@@ -297,41 +375,44 @@
    "requests": 5,
    "children_total": 154,
    "children_read": 3,
-   "entries": 3943,
-   "in_window": 984,
+   "entries": 3998,
+   "in_window": 1039,
    "undated": 774,
-   "new": 82,
+   "new": 57,
    "irrelevant_not_stored": 0,
-   "new_relevant": 2,
-   "errors": []
+   "new_relevant": 0,
+   "errors": [],
+   "truncated": false
   },
   {
    "domain": "inquirer.net",
    "status": "reaches_2025",
-   "requests": 17,
-   "children_total": 75,
-   "children_read": 16,
-   "entries": 1164,
-   "in_window": 26,
+   "requests": 16,
+   "children_total": 74,
+   "children_read": 15,
+   "entries": 1162,
+   "in_window": 24,
    "undated": 2,
    "new": 0,
    "irrelevant_not_stored": 0,
    "new_relevant": 0,
-   "errors": []
+   "errors": [],
+   "truncated": false
   },
   {
    "domain": "philstar.com",
    "status": "recent_only",
-   "requests": 1,
+   "requests": 3,
    "children_total": 0,
-   "children_read": 1,
-   "entries": 58,
-   "in_window": 58,
-   "undated": 58,
-   "new": 0,
+   "children_read": 3,
+   "entries": 30,
+   "in_window": 20,
+   "undated": 0,
+   "new": 20,
    "irrelevant_not_stored": 0,
    "new_relevant": 0,
-   "errors": []
+   "errors": [],
+   "truncated": false
   },
   {
    "domain": "straitstimes.com",
@@ -339,13 +420,14 @@
    "requests": 1,
    "children_total": 0,
    "children_read": 1,
-   "entries": 6,
-   "in_window": 2,
+   "entries": 270,
+   "in_window": 270,
    "undated": 0,
-   "new": 1,
+   "new": 270,
    "irrelevant_not_stored": 0,
    "new_relevant": 0,
-   "errors": []
+   "errors": [],
+   "truncated": false
   },
   {
    "domain": "channelnewsasia.com",
@@ -356,41 +438,41 @@
    "entries": 50,
    "in_window": 50,
    "undated": 0,
-   "new": 50,
+   "new": 48,
    "irrelevant_not_stored": 0,
-   "new_relevant": 1,
-   "errors": []
+   "new_relevant": 0,
+   "errors": [],
+   "truncated": false
   },
   {
    "domain": "cna.com.tw",
    "status": "recent_only",
-   "requests": 1,
+   "requests": 3,
    "children_total": 0,
-   "children_read": 1,
-   "entries": 0,
-   "in_window": 0,
+   "children_read": 3,
+   "entries": 60,
+   "in_window": 60,
    "undated": 0,
-   "new": 0,
+   "new": 59,
    "irrelevant_not_stored": 0,
    "new_relevant": 0,
-   "errors": []
+   "errors": [],
+   "truncated": false
   },
   {
    "domain": "thanhnien.vn",
    "status": "reaches_2025",
-   "requests": 76,
+   "requests": 78,
    "children_total": 1125,
-   "children_read": 73,
-   "entries": 94475,
-   "in_window": 1125,
+   "children_read": 75,
+   "entries": 97419,
+   "in_window": 1304,
    "undated": 0,
-   "new": 146,
+   "new": 137,
    "irrelevant_not_stored": 0,
    "new_relevant": 0,
-   "errors": [
-    "https://thanhnien.vn/sitemaps/sitemaps-2026-12-1-5.xml: ParseError",
-    "https://thanhnien.vn/sitemaps/sitemaps-2026-8-21-25.xml: ParseError"
-   ]
+   "errors": [],
+   "truncated": false
   },
   {
    "domain": "baophapluat.vn",
@@ -398,13 +480,14 @@
    "requests": 5,
    "children_total": 205,
    "children_read": 4,
-   "entries": 3870,
-   "in_window": 647,
+   "entries": 3904,
+   "in_window": 684,
    "undated": 301,
-   "new": 42,
+   "new": 33,
    "irrelevant_not_stored": 0,
    "new_relevant": 0,
-   "errors": []
+   "errors": [],
+   "truncated": false
   },
   {
    "domain": "anninhthudo.vn",
@@ -412,31 +495,29 @@
    "requests": 7,
    "children_total": 207,
    "children_read": 6,
-   "entries": 10524,
-   "in_window": 507,
+   "entries": 10638,
+   "in_window": 621,
    "undated": 0,
-   "new": 70,
+   "new": 84,
    "irrelevant_not_stored": 0,
    "new_relevant": 0,
-   "errors": []
+   "errors": [],
+   "truncated": false
   },
   {
    "domain": "tuoitre.vn",
    "status": "reaches_2025",
-   "requests": 74,
+   "requests": 77,
    "children_total": 1152,
-   "children_read": 70,
-   "entries": 81597,
-   "in_window": 739,
+   "children_read": 73,
+   "entries": 85098,
+   "in_window": 868,
    "undated": 0,
-   "new": 125,
+   "new": 130,
    "irrelevant_not_stored": 0,
    "new_relevant": 0,
-   "errors": [
-    "https://tuoitre.vn/StaticSitemaps/sitemaps-2026-2-11-15.xml: ParseError",
-    "https://tuoitre.vn/StaticSitemaps/sitemaps-2026-12-6-10.xml: ParseError",
-    "https://tuoitre.vn/StaticSitemaps/sitemaps-2026-7-16-20.xml: ParseError"
-   ]
+   "errors": [],
+   "truncated": false
   },
   {
    "domain": "viettimes.vn",
@@ -444,13 +525,14 @@
    "requests": 5,
    "children_total": 148,
    "children_read": 4,
-   "entries": 1397,
-   "in_window": 388,
+   "entries": 1426,
+   "in_window": 417,
    "undated": 0,
-   "new": 34,
+   "new": 22,
    "irrelevant_not_stored": 0,
    "new_relevant": 0,
-   "errors": []
+   "errors": [],
+   "truncated": false
   },
   {
    "domain": "soha.vn",
@@ -458,62 +540,93 @@
    "requests": 76,
    "children_total": 1125,
    "children_read": 75,
-   "entries": 140120,
-   "in_window": 1048,
+   "entries": 140371,
+   "in_window": 1296,
    "undated": 0,
-   "new": 264,
+   "new": 251,
    "irrelevant_not_stored": 0,
    "new_relevant": 0,
-   "errors": []
+   "errors": [],
+   "truncated": false
   },
   {
    "domain": "zingnews.vn",
    "status": "reaches_2025",
    "requests": 201,
-   "children_total": 2258,
+   "children_total": 2260,
    "children_read": 200,
-   "entries": 28918,
-   "in_window": 916,
+   "entries": 28863,
+   "in_window": 1045,
    "undated": 0,
-   "new": 109,
+   "new": 107,
    "irrelevant_not_stored": 0,
    "new_relevant": 0,
-   "errors": []
+   "errors": [
+    "child cap reached: 2060 files not read"
+   ],
+   "truncated": false
+  },
+  {
+   "domain": "vtc.vn",
+   "status": "recent_only",
+   "requests": 1,
+   "children_total": 0,
+   "children_read": 1,
+   "entries": 293,
+   "in_window": 293,
+   "undated": 0,
+   "new": 293,
+   "irrelevant_not_stored": 0,
+   "new_relevant": 0,
+   "errors": [],
+   "truncated": false
   },
   {
    "domain": "voatiengviet.com",
    "status": "recent_only",
-   "requests": 6,
+   "requests": 16,
    "children_total": 15,
-   "children_read": 5,
-   "entries": 20185,
+   "children_read": 15,
+   "entries": 213921,
    "in_window": 143,
    "undated": 1,
    "new": 0,
    "irrelevant_not_stored": 0,
    "new_relevant": 0,
-   "errors": []
+   "errors": [],
+   "truncated": false
   },
   {
    "domain": "vietnamnet.vn",
    "status": "reaches_2025",
-   "requests": 215,
+   "requests": 235,
    "children_total": 1600,
-   "children_read": 212,
-   "entries": 303940,
-   "in_window": 220130,
-   "undated": 140000,
-   "new": 127,
+   "children_read": 232,
+   "entries": 503978,
+   "in_window": 420300,
+   "undated": 340000,
+   "new": 102420,
    "irrelevant_not_stored": 0,
    "new_relevant": 0,
-   "errors": []
+   "errors": [
+    "child cap reached: 104 files not read",
+    "URL cap reached: 32 files not read"
+   ],
+   "truncated": true
   }
  ],
+ "skipped_outlets": [],
+ "silent_outlets": [
+  "chinadaily.com.cn",
+  "en.people.cn",
+  "thestar.com.my",
+  "voatiengviet.com"
+ ],
  "totals": {
-  "requests": 977,
-  "entries": 1391860,
-  "in_window": 594273,
-  "new": 2274,
+  "requests": 1067,
+  "entries": 1816978,
+  "in_window": 803779,
+  "new": 111194,
   "new_relevant": 5
  }
 }
