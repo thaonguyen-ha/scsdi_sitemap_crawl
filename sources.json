@@ -8,7 +8,7 @@
     "sitemap": "https://chinadaily.com.cn/sitemap.xml",
     "titles_in_sitemap": false,
     "probe_date": "2026-12-10",
-    "note": ""
+    "note": "Sitemap returns no articles (checked 2026-12-27); covered by Google News only."
   },
   {
     "name": "CGTN",
@@ -41,7 +41,7 @@
     "sitemap": "http://en.people.cn/sitemap_index.xml",
     "titles_in_sitemap": true,
     "probe_date": "2026-12-10",
-    "note": ""
+    "note": "Sitemap returns no articles (checked 2026-12-27); covered by Google News only."
   },
   {
     "name": "Ta Kung Pao",
@@ -81,11 +81,15 @@
     "country": "ID",
     "domain": "search.kompas.com",
     "hl": "id",
-    "status": "no_sitemap",
-    "sitemap": "",
-    "titles_in_sitemap": false,
-    "probe_date": "2026-12-10",
-    "note": "Limited historical news in the search feature"
+    "status": "recent_only",
+    "sitemap": [
+      "https://nasional.kompas.com/sitemap.xml",
+      "https://www.kompas.com/sitemap.xml"
+    ],
+    "titles_in_sitemap": true,
+    "probe_date": "2026-12-27",
+    "note": "Limited historical news in the search feature",
+    "children": "sitemap-news-(nasional|global|kalimantan|riau)"
   },
   {
     "name": "Gatra",
@@ -115,21 +119,29 @@
     "domain": "bbc.com",
     "hl": "id",
     "status": "recent_only",
-    "sitemap": "https://www.bbc.com/afrique/sitemap.xml",
+    "sitemap": "",
     "titles_in_sitemap": false,
-    "probe_date": "2026-12-10",
-    "note": "search news feature not available"
+    "probe_date": "2026-12-27",
+    "note": "search news feature not available",
+    "feeds": [
+      "https://feeds.bbci.co.uk/indonesia/rss.xml"
+    ]
   },
   {
     "name": "Antara news",
     "country": "ID",
     "domain": "antaranews.com",
     "hl": "id",
-    "status": "no_sitemap",
+    "status": "recent_only",
     "sitemap": "",
     "titles_in_sitemap": false,
-    "probe_date": "2026-12-10",
-    "note": "can choose time frame"
+    "probe_date": "2026-12-27",
+    "note": "can choose time frame",
+    "feeds": [
+      "https://www.antaranews.com/rss/terkini.xml",
+      "https://www.antaranews.com/rss/politik.xml",
+      "https://en.antaranews.com/rss/news.xml"
+    ]
   },
   {
     "name": "Mongabay",
@@ -137,10 +149,14 @@
     "domain": "mongabay.co.id",
     "hl": "id",
     "status": "recent_only",
-    "sitemap": "https://mongabay.co.id/sitemap.xml",
+    "sitemap": "",
     "titles_in_sitemap": false,
-    "probe_date": "2026-12-10",
-    "note": "few relevent news. mostly news about environment."
+    "probe_date": "2026-12-27",
+    "note": "few relevent news. mostly news about environment.",
+    "feeds": [
+      "https://mongabay.co.id/feed/"
+    ],
+    "low_volume": true
   },
   {
     "name": "Detik",
@@ -148,10 +164,14 @@
     "domain": "detik.com",
     "hl": "id",
     "status": "reaches_2025",
-    "sitemap": "https://www.detik.com/sitemap.xml",
+    "sitemap": [
+      "https://news.detik.com/sitemap_news.xml",
+      "https://www.detik.com/sitemap.xml"
+    ],
     "titles_in_sitemap": true,
-    "probe_date": "2026-12-10",
-    "note": "https://www.detik.com/search/searchall?query=Laut%20China%20Selatan&siteid=2&sortby=time&fromdatex=01/01/2020&todatex=31/12/2021&page=20"
+    "probe_date": "2026-12-27",
+    "note": "https://www.detik.com/search/searchall?query=Laut%20China%20Selatan&siteid=2&sortby=time&fromdatex=01/01/2020&todatex=31/12/2021&page=20",
+    "children": "//news\\.detik\\.com/"
   },
   {
     "name": "Tempo",
@@ -192,10 +212,14 @@
     "domain": "amti.csis.org",
     "hl": "en",
     "status": "recent_only",
-    "sitemap": "https://amti.csis.org/sitemap.xml",
+    "sitemap": "",
     "titles_in_sitemap": false,
-    "probe_date": "2026-12-10",
-    "note": ""
+    "probe_date": "2026-12-27",
+    "note": "",
+    "feeds": [
+      "https://amti.csis.org/feed/"
+    ],
+    "low_volume": true
   },
   {
     "name": "Military Times",
@@ -235,11 +259,14 @@
     "country": "JP",
     "domain": "nhk.or.jp",
     "hl": "ja",
-    "status": "no_sitemap",
+    "status": "recent_only",
     "sitemap": "",
     "titles_in_sitemap": false,
-    "probe_date": "2026-12-10",
-    "note": "No news on vessels on South China Sea. Focus on news about cooperation."
+    "probe_date": "2026-12-27",
+    "note": "No news on vessels on South China Sea. Focus on news about cooperation.",
+    "feeds": [
+      "https://www.nhk.or.jp/rss/news/cat6.xml"
+    ]
   },
   {
     "name": "Asahi",
@@ -279,11 +306,14 @@
     "country": "MY",
     "domain": "thesundaily.my",
     "hl": "en",
-    "status": "no_sitemap",
+    "status": "recent_only",
     "sitemap": "",
     "titles_in_sitemap": false,
-    "probe_date": "2026-12-10",
-    "note": ""
+    "probe_date": "2026-12-27",
+    "note": "",
+    "feeds": [
+      "https://thesun.my/feed/"
+    ]
   },
   {
     "name": "The Star (Malaysia)",
@@ -294,7 +324,7 @@
     "sitemap": "https://thestar.com.my/sitemap.xml",
     "titles_in_sitemap": false,
     "probe_date": "2026-12-10",
-    "note": ""
+    "note": "Sitemap returns no articles (checked 2026-12-27); covered by Google News only."
   },
   {
     "name": "Rappler",
@@ -335,10 +365,15 @@
     "domain": "philstar.com",
     "hl": "en",
     "status": "recent_only",
-    "sitemap": "https://www.philstar.com/sitemap.xml",
+    "sitemap": "",
     "titles_in_sitemap": false,
-    "probe_date": "2026-12-10",
-    "note": "infinite scrolling, cannot customize time phase"
+    "probe_date": "2026-12-27",
+    "note": "infinite scrolling, cannot customize time phase",
+    "feeds": [
+      "https://www.philstar.com/rss/headlines",
+      "https://www.philstar.com/rss/nation",
+      "https://www.philstar.com/rss/world"
+    ]
   },
   {
     "name": "PNA (Philippine News Agency)",
@@ -357,9 +392,9 @@
     "domain": "straitstimes.com",
     "hl": "en",
     "status": "recent_only",
-    "sitemap": "https://www.straitstimes.com/livecoverage.xml",
-    "titles_in_sitemap": false,
-    "probe_date": "2026-12-10",
+    "sitemap": "https://www.straitstimes.com/googlenews.xml",
+    "titles_in_sitemap": true,
+    "probe_date": "2026-12-27",
     "note": "Very good archive and coverage on LCS"
   },
   {
@@ -368,10 +403,13 @@
     "domain": "channelnewsasia.com",
     "hl": "en",
     "status": "recent_only",
-    "sitemap": "https://www.channelnewsasia.com/api/v1/sitemap-news-feed?_format=xml",
+    "sitemap": "",
     "titles_in_sitemap": true,
-    "probe_date": "2026-12-10",
-    "note": ""
+    "probe_date": "2026-12-27",
+    "note": "",
+    "feeds": [
+      "https://www.channelnewsasia.com/api/v1/sitemap-news-feed?_format=xml"
+    ]
   },
   {
     "name": "CNA",
@@ -379,10 +417,15 @@
     "domain": "cna.com.tw",
     "hl": "zh-TW",
     "status": "recent_only",
-    "sitemap": "https://www.cna.com.tw/atomfeed_cfp.xml",
+    "sitemap": "",
     "titles_in_sitemap": false,
-    "probe_date": "2026-12-10",
-    "note": "Unable to search beyond 1 March 2025 on website. Used this instead: site:cna.com.tw south china sea after:2023-12-31 before:2025-04-01"
+    "probe_date": "2026-12-27",
+    "note": "Unable to search beyond 1 March 2025 on website. Used this instead: site:cna.com.tw south china sea after:2023-12-31 before:2025-04-01",
+    "feeds": [
+      "https://feeds.feedburner.com/rsscna/politics",
+      "https://feeds.feedburner.com/rsscna/intworld",
+      "https://feeds.feedburner.com/rsscna/mainland"
+    ]
   },
   {
     "name": "Thanh Nien",
@@ -466,10 +509,10 @@
     "country": "VN",
     "domain": "vtc.vn",
     "hl": "vi",
-    "status": "no_sitemap",
-    "sitemap": "",
-    "titles_in_sitemap": false,
-    "probe_date": "2026-12-10",
+    "status": "recent_only",
+    "sitemap": "https://vtcnews.vn/news-sitemap.xml",
+    "titles_in_sitemap": true,
+    "probe_date": "2026-12-27",
     "note": ""
   },
   {
@@ -481,7 +524,7 @@
     "sitemap": "https://www.voatiengviet.com/sitemap.xml",
     "titles_in_sitemap": false,
     "probe_date": "2026-12-10",
-    "note": ""
+    "note": "Sitemap returns no articles (checked 2026-12-27); covered by Google News only."
   },
   {
     "name": "Vietnamnet",

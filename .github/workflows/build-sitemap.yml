@@ -5,7 +5,8 @@ name: build-sitemap
 
 on:
   schedule:
-    - cron: "17 */6 * * *"   # every 6 hours (GitHub may delay or skip under load)
+    - cron: "17 */6 * * *"   # full run every 6 hours (GitHub may delay or skip under load)
+    - cron: "47 * * * *"     # hourly: only the short RSS feeds, which hold as few as 10 items
   workflow_dispatch:
     inputs:
       days:
@@ -31,12 +32,13 @@ jobs:
           python-version: "3.12"
 
       - name: Collect sitemap URLs
-        run: python -u build_sitemap.py --days "${{ github.event.inputs.days || '2' }}"
+        run: python -u build_sitemap.py --days "${{ github.event.inputs.days || '2' }}" --source-budget 900 --deadline 4200 ${{ github.event.schedule == '47 * * * *' && '--feeds-only' || '' }}
 
-      - name: Keep the 200 newest run reports
-        run: ls -1t reports/run-*.json 2>/dev/null | tail -n +201 | xargs -r rm --
+      - name: Keep the 400 newest run reports
+        run: ls -1t reports/run-*.json 2>/dev/null | tail -n +401 | xargs -r rm --
 
       - name: Commit results
+        if: ${{ !cancelled() }}
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

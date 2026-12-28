@@ -15,9 +15,16 @@ Usage:
     python build_sitemap.py                          # rolling: last 2 days, all usable sources
     python build_sitemap.py --since 2025-02-10 --until 2025-02-16 --skip-undated   # backfill a window
     python build_sitemap.py --only inquirer.net,rappler.com --dry-run
+    python build_sitemap.py --feeds-only             # only the short RSS feeds (run hourly)
+
+Outlets are read in parallel (--workers), but each outlet gets one request at a time.
+A source's "sitemap" is a URL or a list of URLs; "feeds" lists RSS/Atom feeds, for outlets without a
+usable sitemap; "children" is a regex that limits which child sitemaps are read.
 """
-import argparse, datetime as dt, gzip, json, re, sys, time, urllib.parse, urllib.request, urllib.robotparser
+import argparse, datetime as dt, email.utils, gzip, hashlib, http.client, json, os, re, time
+import urllib.error, urllib.parse, urllib.request, urllib.robotparser
 import xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -36,22 +43,61 @@ UA = "Mozilla/5.0 (compatible; scsdi-sitemap/0.1; research)"
 USABLE = ("reaches_2025", "recent_only")
 
 
-def fetch(url, timeout=30, limit=40_000_000):
+def fetch(url, timeout=30, limit=40_000_000, total=120):
+    """`timeout` covers a stalled connection, `total` a server that keeps trickling bytes."""
     req = urllib.request.Request(url.replace(" ", "%20"), headers={"User-Agent": UA, "Accept-Encoding": "identity"})
+    t_end, buf = time.monotonic() + total, bytearray()
     with urllib.request.urlopen(req, timeout=timeout) as r:
-        b = r.read(limit)
+        while len(buf) < limit:
+            chunk = r.read1(1 << 16)
+            if not chunk: break
+            buf += chunk
+            if time.monotonic() > t_end: raise TimeoutError("download too slow")
+        else:
+            raise ValueError("file over size limit")
+        if r.length: raise http.client.IncompleteRead(bytes(buf), r.length)
+    b = bytes(buf)
     return gzip.decompress(b) if b[:2] == b"\x1f\x8b" else b
 
 
+_ID_MONTHS = {"mei": "May", "agu": "Aug", "agt": "Aug", "okt": "Oct", "des": "Dec"}   # Indonesian feeds
+
+
+def feed_date(text):
+    """RSS/Atom date -> YYYY-MM-DD in the outlet's own time zone, or ''."""
+    text = (text or "").strip()
+    if re.match(r"\d{4}-\d\d-\d\d", text): return text[:10]
+    text = re.sub(r"[A-Za-z]+", lambda m: _ID_MONTHS.get(m[0].lower(), m[0]), text)
+    try:
+        return email.utils.parsedate_to_datetime(text).date().isoformat()
+    except (TypeError, ValueError):
+        return ""
+
+
 def parse(b):
-    """-> (kind, [dict(loc, lastmod, pub, title)])"""
+    """-> (kind, [dict(loc, lastmod, pub, title)]); kind is index, urlset or feed"""
+    b = b.strip()
+    b = re.sub(rb"encoding=([\"'])utf8\1", rb'encoding="utf-8"', b[:200], flags=re.I) + b[200:]   # scmp.com
     root = ET.fromstring(b)
-    kind = "index" if root.tag.endswith("sitemapindex") else "urlset"
+    name = lambda e: e.tag.rsplit("}", 1)[-1] if isinstance(e.tag, str) else ""
     out = []
+    if name(root) in ("rss", "RDF", "feed"):
+        for e in root.iter():
+            if name(e) not in ("item", "entry"): continue
+            d = {}
+            for c in e:
+                tag, val = name(c), (c.text or "").strip()
+                if tag == "link" and not val and c.get("rel", "alternate") == "alternate": val = c.get("href", "")
+                if val and tag not in d: d[tag] = val
+            when = d.get("pubDate") or d.get("published") or d.get("date") or d.get("updated")
+            if d.get("link"):
+                out.append(dict(loc=d["link"], lastmod="", pub=feed_date(when), title=d.get("title", "")))
+        return "feed", out
+    kind = "index" if name(root) == "sitemapindex" else "urlset"
     for e in root:
         d = {}
         for c in e.iter():
-            tag = c.tag.rsplit("}", 1)[-1]
+            tag = name(c)
             if tag in ("loc", "lastmod", "publication_date", "title") and c.text and tag not in d:
                 d[tag] = c.text.strip()
         if "loc" in d:
@@ -85,21 +131,40 @@ def child_wanted(child, since, until):
     return True
 
 
-def collect(src, since, until, max_children, max_urls, delay, log):
-    """All sitemap entries for one outlet in [since, until]. Returns (entries, stats)."""
-    stats = dict(requests=0, children_total=0, children_read=0, entries=0, errors=[])
-    rp = urllib.robotparser.RobotFileParser()
-    try:
-        rp.parse(fetch(f"https://{src['domain'] if src['domain'].startswith(('www.','search.','en.')) or src['domain'].count('.')>1 else 'www.'+src['domain']}/robots.txt", 15).decode("utf-8", "ignore").splitlines())
-        can = lambda u: rp.can_fetch("*", u)
-    except Exception:
-        can = lambda u: True
+def entry_points(src, feeds_only=False):
+    maps = src.get("sitemap") or []
+    return ([] if feeds_only else [maps] if isinstance(maps, str) else list(maps)) + list(src.get("feeds") or [])
+
+
+def collect(src, since, until, a, deadline=0):
+    """All entries one outlet offers for [since, until]. Returns (entries, stats)."""
+    stats = dict(requests=0, children_total=0, children_read=0, entries=0, errors=[], truncated=False)
+    t_end = min([t for t in (time.monotonic() + a.source_budget if a.source_budget else 0, deadline) if t] or [0])
+    robots = {}
+    def allowed(url):
+        p = urllib.parse.urlparse(url)
+        if p.netloc not in robots:
+            rp = urllib.robotparser.RobotFileParser()
+            try: rp.parse(fetch(f"{p.scheme}://{p.netloc}/robots.txt", 15).decode("utf-8", "ignore").splitlines())
+            except Exception: rp = None
+            robots[p.netloc] = rp
+        return robots[p.netloc] is None or robots[p.netloc].can_fetch("*", url)
     def get(url):
-        if not can(url): raise PermissionError("robots disallow")
-        time.sleep(delay); stats["requests"] += 1
-        return parse(fetch(url))
-    out, queue = [], [(src["sitemap"], 0)]
-    while queue and len(out) < max_urls:
+        if not allowed(url): raise PermissionError("robots disallow")
+        for attempt in (1, 2):                 # one retry: many failures are a cut-off or garbled reply
+            time.sleep(a.delay * attempt); stats["requests"] += 1
+            try:
+                return parse(fetch(url))
+            except urllib.error.HTTPError as e:
+                if attempt == 2 or e.code < 500: raise
+            except (OSError, ET.ParseError, http.client.HTTPException):
+                if attempt == 2: raise
+    out, queue = [], [(u, 0) for u in entry_points(src, a.feeds_only)]
+    while queue:
+        if len(out) >= a.max_urls:
+            stats["truncated"] = True; stats["errors"].append(f"URL cap reached: {len(queue)} files not read"); break
+        if t_end and time.monotonic() > t_end:
+            stats["truncated"] = True; stats["errors"].append(f"time budget exceeded: {len(queue)} files not read"); break
         url, depth = queue.pop(0)
         try:
             kind, ents = get(url)
@@ -107,17 +172,31 @@ def collect(src, since, until, max_children, max_urls, delay, log):
             stats["errors"].append(f"{url}: {type(e).__name__}"); continue
         if kind == "index" and depth < 2:
             stats["children_total"] += len(ents)
-            want = [c for c in ents if child_wanted(c, since, until)]
-            # oldest-modified first: a child last changed soon after the window opened is the one
-            # that holds the window; undated children go last.
-            want.sort(key=lambda c: (not c["lastmod"], c["lastmod"]))
-            for c in want[:max_children]:
-                queue.append((c["loc"], depth + 1))
-        elif kind == "urlset":
+            want = [c for c in ents if child_wanted(c, since, until) and re.search(src.get("children", ""), c["loc"])]
+            if a.since:   # backfill: a child last changed soon after the window opened is the one that holds it
+                want.sort(key=lambda c: (not c["lastmod"], c["lastmod"]))
+            else:         # rolling: newest first, so a cap or time limit never costs the latest news
+                want.sort(key=lambda c: c["lastmod"], reverse=True)
+            if len(want) > a.max_children:
+                stats["errors"].append(f"child cap reached: {len(want) - a.max_children} files not read")
+            queue += [(c["loc"], depth + 1) for c in want[:a.max_children]]
+        elif kind != "index":
             stats["children_read"] += 1
             out += ents
     stats["entries"] = len(out)
     return out, stats
+
+
+def silent_outlets(report, days=7, min_runs=3):
+    """Outlets that produced no new URL in any run of the last `days`: the source is probably dead or
+    misconfigured. Sources marked low_volume are skipped."""
+    cutoff = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=days)).strftime("%Y%m%dT%H%M%SZ")
+    runs = [json.loads(p.read_text(encoding="utf-8")) for p in REPORTS.glob("run-*.json") if p.stem[4:] >= cutoff]
+    new, n = {}, {}
+    for s in (s for r in runs + [report] for s in r["sources"]):
+        new[s["domain"]] = new.get(s["domain"], 0) + s["new"]; n[s["domain"]] = n.get(s["domain"], 0) + 1
+    current = {s["domain"] for s in json.loads(SOURCES.read_text(encoding="utf-8")) if s["status"] in USABLE and not s.get("low_volume")}
+    return sorted(d for d in new if d in current and new[d] == 0 and n[d] >= min_runs)
 
 
 def entry_date(e):
@@ -161,9 +240,30 @@ def save_rows(rows):
         with gzip.open(BASE_KEYS, "at", encoding="utf-8") as f: f.write("".join(k + "\n" for k in base))
 
 
+def tag(title, url):
+    """(relevant, tier) for one article, index pages excluded."""
+    relevant, tier = bf.relevance(title)
+    return (False, "index") if tier != "index" and bf.is_index_url(url) else (relevant, tier)
+
+
+def retag_archive():
+    """Apply the current matching rules to rows already in urls.jsonl, so a rule change also reaches the feed
+    and stage 2. Rows are kept, only `relevant` and `tier` change. The gz shards keep their original tags."""
+    if not ARCHIVE.exists(): return
+    rows = [json.loads(line) for line in ARCHIVE.open(encoding="utf-8") if line.strip()]
+    changed = 0
+    for r in rows:
+        new = tag(r["title"], r["url"])
+        if new != (r["relevant"], r["tier"]):
+            r["relevant"], r["tier"] = new; changed += 1
+    if changed:
+        ARCHIVE.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8", newline="\n")
+        print(f"re-tagged {changed} stored rows with the current matching rules")
+
+
 def write_feeds(days=7):
     """public/feed.json + feed.xml: relevant, non-baseline URLs first seen in the last `days`."""
-    import html, email.utils
+    import html
     cutoff = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=days)).isoformat()
     items = [r for r in map(json.loads, filter(str.strip, ARCHIVE.open(encoding="utf-8")))
              if r["relevant"] is True and not r.get("baseline") and r["first_seen"] >= cutoff]
@@ -191,8 +291,12 @@ def main():
     ap.add_argument("--status", default=",".join(USABLE), help="source statuses to crawl")
     ap.add_argument("--skip-undated", action="store_true", help="drop entries with no date")
     ap.add_argument("--max-children", type=int, default=200)
-    ap.add_argument("--max-urls", type=int, default=300_000, help="per outlet")
+    ap.add_argument("--max-urls", type=int, default=500_000, help="per outlet")
     ap.add_argument("--delay", type=float, default=0.7)
+    ap.add_argument("--workers", type=int, default=6, help="outlets read at the same time")
+    ap.add_argument("--feeds-only", action="store_true", help="read only the RSS feeds, skip sitemaps")
+    ap.add_argument("--source-budget", type=int, default=0, help="seconds allowed per outlet, then keep what was read (0 = no limit)")
+    ap.add_argument("--deadline", type=int, default=0, help="seconds allowed for the whole run; remaining outlets are skipped and results are still written (0 = no limit)")
     ap.add_argument("--store", choices=("relevant", "all"), default="all",
                     help="all (default): keep every new URL in the gz shards; relevant: keep only relevant ones")
     ap.add_argument("--out-dir", help="write archive, seeded.json, reports and public here instead of the repo folders "
@@ -208,25 +312,38 @@ def main():
     today = dt.datetime.now(dt.timezone.utc).date()
     until = dt.date.fromisoformat(a.until) if a.until else today
     since = dt.date.fromisoformat(a.since) if a.since else until - dt.timedelta(days=a.days)
+    # Outlets date articles in local time, which in Asia can already be tomorrow in UTC.
+    last = until if a.until else until + dt.timedelta(days=1)
     sources = json.loads(SOURCES.read_text(encoding="utf-8"))
-    sources = [s for s in sources if s["status"] in a.status.split(",") and s["sitemap"]]
+    sources = [s for s in sources if s["status"] in a.status.split(",") and entry_points(s, a.feeds_only)]
     if a.only:
         want = set(a.only.split(",")); sources = [s for s in sources if s["domain"] in want]
     seen, seeded = load_seen()
     now = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
-    report = dict(run_utc=now, since=since.isoformat(), until=until.isoformat(), dict_sha=None, sources=[])
+    report = dict(run_utc=now, since=since.isoformat(), until=until.isoformat(), feeds_only=a.feeds_only,
+                  dict_sha=hashlib.sha256(bf.DICTIONARY.read_bytes().replace(b"\r\n", b"\n")).hexdigest()[:12], sources=[])
     new_rows = []
+    t0 = time.monotonic(); deadline = t0 + a.deadline if a.deadline else 0
     print(f"{len(sources)} sources, window {since}..{until}, {len(seen)} URLs already archived")
-    for i, s in enumerate(sources, 1):
+    def work(s):
+        if deadline and time.monotonic() > deadline: return None
         try:
-            ents, st = collect(s, since, until, a.max_children, a.max_urls, a.delay, print)
+            return collect(s, since, last, a, deadline)
         except Exception as e:
-            ents, st = [], dict(requests=0, children_total=0, children_read=0, entries=0, errors=[repr(e)])
+            return [], dict(requests=0, children_total=0, children_read=0, entries=0, errors=[repr(e)], truncated=False)
+    skipped_outlets = []
+    pool = ThreadPoolExecutor(max(1, a.workers))
+    jobs = [pool.submit(work, s) for s in sources]
+    for i, s in enumerate(sources, 1):
+        res = jobs[i-1].result(); jobs[i-1] = None      # drop the reference: some lists are very large
+        if res is None:
+            skipped_outlets.append(s["domain"]); continue
+        ents, st = res
         kept = new = rel = undated = skipped = 0
         for e in ents:
             d = entry_date(e)
             if d:
-                if not (since.isoformat() <= d <= until.isoformat()): continue
+                if not (since.isoformat() <= d <= last.isoformat()): continue
             else:
                 undated += 1
                 if a.skip_undated: continue
@@ -234,8 +351,7 @@ def main():
             key = norm_key(e["loc"])
             if key in seen: continue
             title, tsrc = (e["title"], "sitemap") if e["title"] else (slug_title(e["loc"]), "slug")
-            relevant, tier = bf.relevance(title)
-            if tier != "index" and bf.is_index_url(e["loc"]): relevant, tier = False, "index"
+            relevant, tier = tag(title, e["loc"])
             if a.store == "relevant" and not relevant:
                 skipped += 1; continue          # irrelevant URLs are counted, not stored
             seen.add(key); new += 1
@@ -248,20 +364,27 @@ def main():
         report["sources"].append(dict(domain=s["domain"], status=s["status"], requests=st["requests"],
                                       children_total=st["children_total"], children_read=st["children_read"],
                                       entries=st["entries"], in_window=kept, undated=undated, new=new,
-                                      irrelevant_not_stored=skipped, new_relevant=rel, errors=st["errors"][:3]))
+                                      irrelevant_not_stored=skipped, new_relevant=rel, errors=st["errors"][:3], truncated=st["truncated"]))
         print(f"[{i:2}/{len(sources)}] {s['domain']:22} req={st['requests']:<3} entries={st['entries']:<7} in_window={kept:<6} new={new:<6} relevant={rel:<4} {'ERR ' + st['errors'][0] if st['errors'] else ''}")
+    if skipped_outlets: print(f"run deadline reached: skipped {len(skipped_outlets)} outlets: {skipped_outlets}")
+    report["skipped_outlets"] = skipped_outlets
+    report["silent_outlets"] = silent_outlets(report)
+    if report["silent_outlets"]:
+        print(("::warning title=Silent outlets::" if os.environ.get("GITHUB_ACTIONS") else "WARNING: ")
+              + "no new URLs in 7 days: " + ", ".join(report["silent_outlets"]))
     report["totals"] = {k: sum(x[k] for x in report["sources"]) for k in ("requests", "entries", "in_window", "new", "new_relevant")}
     print("totals", report["totals"])
     if a.dry_run:
         print("dry run: nothing written"); return
     REPORTS.mkdir(exist_ok=True); PUBLIC.mkdir(exist_ok=True)
+    retag_archive()
     save_rows(new_rows)
-    ok_doms = {x["domain"] for x in report["sources"] if x["entries"] > 0}
+    ok_doms = {x["domain"] for x in report["sources"] if x["entries"] > 0 and not x.get("truncated")}
     SEEDED.write_text(json.dumps(sorted(seeded | ok_doms), indent=0), encoding="utf-8")
     write_feeds()
     stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     (REPORTS / f"run-{stamp}.json").write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
-    (PUBLIC / "status.json").write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
+    if not a.feeds_only: (PUBLIC / "status.json").write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"stored {len(new_rows)} new URLs ({sum(r['relevant'] is True for r in new_rows)} relevant, "
           f"{sum(bool(r.get('baseline')) for r in new_rows)} baseline)")
 

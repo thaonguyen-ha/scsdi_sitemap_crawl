@@ -1,9 +1,12 @@
 """Relevance rules for the sitemap pipeline.
 
 Vendored from ../scsdi_rss/build_feed.py (the Google News pipeline) so this repo is
-self-contained. The code is copied unchanged; the terms live in term_dictionary.csv, a copy of
-scsdi_rss/term_dictionary.csv taken 2026-12-15. Keep the two dictionaries in step
-(see CODEBOOK.md in scsdi_rss for what each tier and column means).
+self-contained. The terms live in term_dictionary.csv, a copy of scsdi_rss/term_dictionary.csv taken
+2026-12-15. Keep the two dictionaries in step (see CODEBOOK.md in scsdi_rss for what each tier and column means).
+
+One deliberate difference from scsdi_rss: sea, feature and actor terms match WHOLE WORDS here, whatever the
+dictionary's `match` column says. Slugs have no accents, so "hoang sa" (Paracels) also matched "khoang san"
+(minerals). See _compile().
 """
 import csv
 import re
@@ -67,13 +70,18 @@ def load_dictionary(path=DICTIONARY):
     return out
 
 
+_CJK = re.compile(r"[\u3040-\u30ff\u3400-\u9fff]")
+
+
 def _compile(entries):
-    """One compiled regex per tier; `substring` terms match anywhere (same as the
-    old `term in title.lower()`), `word` terms need non-word characters around."""
+    """One compiled regex per tier, whole words only. English and any-language terms also match with a
+    plural s (islands, Spratlys). Chinese and Japanese put no spaces between words, so those terms still
+    match anywhere."""
     parts = []
-    for term, match, _langs in entries:
+    for term, _match, langs in entries:
         pat = re.escape(term)
-        parts.append(rf"(?<!\w){pat}(?!\w)" if match == "word" else pat)
+        plural = "s?" if {"en", "any"} & set(langs) else ""
+        parts.append(pat if _CJK.search(term) else rf"(?<!\w){pat}{plural}(?!\w)")
     return re.compile("|".join(parts)) if parts else None
 
 

@@ -1,11 +1,17 @@
 # SCSDI sitemap pipeline
 
 Sibling of `../scsdi_rss` (Google News RSS). It collects article URLs from each outlet's own
-**sitemaps** instead of Google. Same 47 outlets, same relevance rules, same layout. The
+**sitemaps** instead of Google. Same 47 outlets, same dictionary (matched as whole words here), same layout. The
 relevance code (`relevance.py`) and dictionary (`term_dictionary.csv`) are copied from `scsdi_rss`
 so this repo stands alone; keep the dictionary in step with the original.
-Built 2026-12-10 after the sitemap probe (`../rss_probe/`). Current status: collector and text
-archiver work on a smoke test; nothing has been run at scale.
+Built 2026-12-10 after the sitemap probe (`../rss_probe/`). The collector has run on GitHub Actions since
+2026-12-15; the text archiver has only been smoke-tested.
+
+**Schedule** (`.github/workflows/build-sitemap.yml`): a full run every 6 hours, plus an hourly `--feeds-only` run
+for outlets that only offer a short RSS feed. Outlets are read in parallel, one request at a time each.
+Every run lists `silent_outlets` in its report and as a warning on the Actions page: outlets with no new
+URL in 7 days, which usually means the source is dead or misconfigured. Fix those in `OVERRIDES` in
+`make_sources.py`, then rerun it.
 
 **Stages run separately.** Each reads and writes files and assumes nothing about the next:
 
@@ -34,6 +40,17 @@ Slug tagging is a weaker signal than a headline: slugs may be truncated, lack di
 (`bien dong` is in the dictionary for that reason), or be numeric ids, so `relevant` here
 means "the slug matches", not "the article matches". 
 
+Terms match **whole words** here (since 2026-12-28), unlike the RSS pipeline, which matches anywhere in the headline.
+Accent-free slugs made `hoang sa` match `khoang san` (minerals) and `truong sa` match `thi truong sach`. A plural s
+still counts (`islands`, `Spratlys`). Chinese and Japanese terms still match anywhere, since those languages have no
+spaces between words. Each run re-applies the rule to `archive/urls.jsonl`; the full log keeps the tag from the day it was collected.
+
+## Outlets that return nothing
+
+**China Daily, People's Daily, The Star and VOA Vietnam**: their sitemaps can be read but return no articles
+(checked 2026-12-27). Only the Google News pipeline covers them, so a zero here says nothing about their coverage.
+They are still crawled in case that changes, and are marked in the `note` field of `sources.json`.
+
 ## Limitations (read before trusting a count)
 
 1. **`lastmod` is not the publication date.** Most sitemaps give the last modification time.
@@ -42,7 +59,9 @@ means "the slug matches", not "the article matches".
    a true publication date. Backfill windows are therefore approximate; the first test on
    inquirer.net found 18 URLs for a week in which it publishes hundreds.
 2. **Coverage per outlet varies.** 17 outlets reach into 2025; 18 hold only recent items;
-   10 have no readable sitemap and Reuters disallows sitemaps in `robots.txt`. Philstar, ABC,
+   several were switched to RSS or a different sitemap on 2026-12-27 (`OVERRIDES` in `make_sources.py`).
+   Not collected: Tempo, PNA, RFI, Gatra, Takungpao (nothing readable) and Reuters (`robots.txt`). Read but
+   yielding no articles: the four outlets above. Use the Google News pipeline for these. Philstar, ABC,
    SCMP, Straits Times, BBC and Reuters, which carried many incidents, do not reach 2025.
 3. **Child-sitemap choice is a heuristic.** Children are filtered by year in the name or `lastmod`
    and read oldest-modified first (`--max-children`, default 200). Outlets with paginated
