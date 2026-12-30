@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-29T21:37:34+00:00",
+ "generated": "2026-12-30T02:17:41+00:00",
  "window_days": 7,
  "items": [
   {
@@ -1241,24 +1241,6 @@
    "relevant": true,
    "tier": "sea",
    "first_seen": "2026-12-23T06:01:49+00:00",
-   "text_archived": false,
-   "baseline": false
-  },
-  {
-   "key": "baophapluat.vn/vung-canh-sat-bien-4-to-chuc-nhieu-hoat-dong-thiet-thuc-chao-mung-ngay-22-12.html",
-   "title": "vung canh sat bien 4 to chuc nhieu hoat dong thiet thuc chao mung ngay 22 12",
-   "title_source": "slug",
-   "url": "https://baophapluat.vn/vung-canh-sat-bien-4-to-chuc-nhieu-hoat-dong-thiet-thuc-chao-mung-ngay-22-12.html",
-   "lastmod": "2026-12-22",
-   "pub_date": "",
-   "date": "2026-12-22",
-   "date_source": "lastmod",
-   "outlet": "Bao Phap Luat",
-   "country": "VN",
-   "domain": "baophapluat.vn",
-   "relevant": true,
-   "tier": "actor",
-   "first_seen": "2026-12-22T23:07:44+00:00",
    "text_archived": false,
    "baseline": false
   }
