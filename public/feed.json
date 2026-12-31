@@ -1,7 +1,25 @@
 {
- "generated": "2026-12-31T06:40:19+00:00",
+ "generated": "2026-12-31T07:28:03+00:00",
  "window_days": 7,
  "items": [
+  {
+   "key": "thesun.my/news/magnitude-6-0-earthquake-strikes-off-indonesias-java-island",
+   "title": "Magnitude 6.0 earthquake strikes off Indonesia’s Java island",
+   "title_source": "sitemap",
+   "url": "https://thesun.my/news/magnitude-6-0-earthquake-strikes-off-indonesias-java-island/",
+   "lastmod": "",
+   "pub_date": "2026-12-31",
+   "date": "2026-12-31",
+   "date_source": "pub",
+   "outlet": "The Sun (Malaysia)",
+   "country": "MY",
+   "domain": "thesundaily.my",
+   "relevant": true,
+   "tier": "feature",
+   "first_seen": "2026-12-31T07:27:56+00:00",
+   "text_archived": false,
+   "baseline": false
+  },
   {
    "key": "news.cgtn.com/news/2026-12-31/news-1tjvhmvtexi/p.html",
    "title": "Two American Airlines jets flew through Cuban airspace en route to Jamaica on Wednesday, the first flights over the island by a US carrier since Monday's strikes on Cuba, according to flight-tracking website Flightradar24.",
