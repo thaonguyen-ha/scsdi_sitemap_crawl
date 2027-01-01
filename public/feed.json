@@ -1,7 +1,25 @@
 {
- "generated": "2027-01-01T07:14:14+00:00",
+ "generated": "2027-01-01T11:53:47+00:00",
  "window_days": 7,
  "items": [
+  {
+   "key": "channelnewsasia.com/asia/indonesia-sulawesi-island-flash-floods-dead-missing-6745681",
+   "title": "Flash floods hit Indonesia’s Sulawesi island, leaving at least 4 people dead and 13 missing",
+   "title_source": "sitemap",
+   "url": "https://www.channelnewsasia.com/asia/indonesia-sulawesi-island-flash-floods-dead-missing-6745681",
+   "lastmod": "",
+   "pub_date": "2027-01-01",
+   "date": "2027-01-01",
+   "date_source": "pub",
+   "outlet": "Channel News Asia",
+   "country": "SG",
+   "domain": "channelnewsasia.com",
+   "relevant": true,
+   "tier": "feature",
+   "first_seen": "2027-01-01T11:53:41+00:00",
+   "text_archived": false,
+   "baseline": false
+  },
   {
    "key": "kumparan.com/kumparanbisnis/pertamina-drilling-bakal-lakukan-bor-laut-dalam-di-natuna-2027-28saqeoksz6",
    "title": "Pertamina Drilling Bakal Lakukan Bor Laut Dalam di Natuna 2027",
